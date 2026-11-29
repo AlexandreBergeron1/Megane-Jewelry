@@ -1,195 +1,92 @@
-"use client"
-import { useState } from "react";
-import { GoogleReCaptchaProvider, useGoogleReCaptcha } from "react-google-recaptcha-v3";
+"use client";
 
-const ContactForm = () => {
-  const { executeRecaptcha } = useGoogleReCaptcha();
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    requestType: "general",
-    message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
+import { useWixClient } from "@/context/wixContext";
+
+const LoginPage = () => {
+  const wixClient = useWixClient();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleChange = (e: any) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await wixClient.auth.login({ email, password });
+
+      if (result.loginState === "SUCCESS" && result.data?.sessionToken) {
+        const tokens = await wixClient.auth.processLoginCallback?.(result.data.sessionToken);
+        if (tokens?.refreshToken) {
+          Cookies.set("refreshToken", JSON.stringify(tokens.refreshToken), { expires: 30 });
+        }
+        router.push("/profile");
+      } else {
+        setError("Incorrect email or password.");
+      }
+    } catch (err) {
+      console.error("Login failed:", err);
+      setError("Could not log in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSubmit = async (e: any) => {
-  e.preventDefault();
-  setError("");
-
-  if (!executeRecaptcha) {
-    setError("Security check is still loading. Please try again in a moment.");
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    const token = await executeRecaptcha("submit_form");
-
-    const response = await fetch("/api/contact", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ...formData,
-        recaptchaToken: token,
-      }),
-    });
-
-    if (response.ok) {
-      setSubmitted(true);
-      setFormData({
-        firstName: "",
-        lastName: "",
-        email: "",
-        requestType: "general",
-        message: "",
-      });
-      setTimeout(() => setSubmitted(false), 5000);
-    } else {
-      setError("Failed to send message. Please try again.");
-    }
-  } catch (error) {
-    console.error("Error submitting form:", error);
-    setError("An error occurred. Please try again.");
-  } finally {
-    setLoading(false);
-  }
-};
-
   return (
-    <div className="mt-24 px-4 pt-8 pb-16 md:px-8 lg:px-16 xl:px-32 2xl:px-64" style={{ maxWidth: "1700px", margin: "0 auto" }}>
-      <h1 className="text-2xl pb-2 font-bold">Contact</h1>
-      <p className="text-gray-600 pb-8">Have questions or want to learn more about our jewelry? Reach out to me by filling the form below!</p>
+    <div
+      className="mt-24 px-4 pt-8 pb-16 md:px-8 lg:px-16 xl:px-32 2xl:px-64 flex flex-col items-center gap-6"
+      style={{ maxWidth: "1700px", margin: "0 auto" }}
+    >
+      <h1 className="text-2xl font-bold">Log in</h1>
 
-      {submitted && (
-        <div className="mb-6 p-4 bg-green-100 text-green-700 rounded-md">
-          Thank you for your message! I will get back to you soon.
-        </div>
-      )}
+      {error && <div className="p-4 bg-red-100 text-red-700 rounded-md w-full max-w-sm">{error}</div>}
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-100 text-red-700 rounded-md">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="max-w-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="firstName" className="font-medium text-sm">
-              First Name
-            </label>
-            <input
-              type="text"
-              id="firstName"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              required
-              className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="John"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="lastName" className="font-medium text-sm">
-              Last Name
-            </label>
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              required
-              className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="Doe"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 mb-6">
-          <label htmlFor="email" className="font-medium text-sm">
-            Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-            placeholder="john@example.com"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2 mb-6">
-          <label htmlFor="requestType" className="font-medium text-sm">
-            Type of Request
-          </label>
-          <select
-            id="requestType"
-            name="requestType"
-            value={formData.requestType}
-            onChange={handleChange}
-            className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-          >
-            <option value="general">General Inquiry</option>
-            <option value="order">Order Related</option>
-            <option value="custom">Custom Order</option>
-            <option value="return">Return/Exchange</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-2 mb-6">
-          <label htmlFor="message" className="font-medium text-sm">
-            Message
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            required
-            rows={5}
-            className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black resize-none"
-            placeholder="Your message here..."
-          />
-        </div>
-
+      <form onSubmit={handleLogin} className="flex flex-col gap-4 w-full max-w-sm">
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+        />
         <button
           type="submit"
           disabled={loading}
-          className="w-full md:w-auto ring-1 ring-black text-md font-semibold text-black py-2 px-8 rounded-2xl hover:bg-black hover:text-white transition-all ease duration-250 disabled:opacity-50"
+          className="ring-1 ring-black rounded-2xl px-8 py-2 font-semibold hover:bg-black hover:text-white transition-all disabled:opacity-50"
         >
-          {loading ? "Sending..." : "Send Message"}
+          {loading ? "Logging in..." : "Log in"}
         </button>
       </form>
+
+      <div className="flex flex-col items-center gap-2 text-sm">
+        <Link href="/forgot-password" className="underline hover:text-black">
+          Forgot password?
+        </Link>
+        <p className="text-gray-500">
+          New here?{" "}
+          <Link href="/register" className="underline hover:text-black">
+            Create an account
+          </Link>
+        </p>
+      </div>
     </div>
   );
 };
 
-const ContactPage = () => {
-  return (
-    <GoogleReCaptchaProvider reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_KEY!}>
-      <ContactForm />
-    </GoogleReCaptchaProvider>
-  );
-};
-
-export default ContactPage;
+export default LoginPage;
