@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 export const revalidate = 30;
 
+
 const WIX_HEADERS = {
     "Content-Type": "application/json",
     "Authorization": process.env.WIX_API_KEY!,
@@ -124,10 +125,28 @@ async function getProducts(categoryId?: string, name?: string, sort?: string, li
             .find();
         items = res.items;
         totalCount = res.totalCount ?? 0;
+        console.log("[products] filtered | ids:", productIds.length, "| totalCount:", res.totalCount, "| received:", res.items.length);
     } else {
-        const res = await wixServerClient.products.queryProducts().find();
-        items = res.items;
-        totalCount = res.totalCount ?? 0;
+        items = [];
+        let offset = 0;
+        const pageSize = 50;
+
+        while (true) {
+            const res = await wixServerClient.products
+                .queryProducts()
+                .limit(pageSize)
+                .skip(offset)
+                .find();
+
+            items = items.concat(res.items);
+            console.log("[products] page at offset", offset, "returned", res.items.length, "| totalCount reported:", res.totalCount);
+
+           if (res.items.length === 0) break;
+            offset += res.items.length;
+    }
+
+    totalCount = items.length;
+    console.log("[products] all | received:", items.length);
     }
 
     if (name) {
@@ -180,7 +199,7 @@ export default async function HomePage({
     
     const limit = searchParams.number_of_products ? parseInt(searchParams.number_of_products) : 25;
     const page = searchParams.page ? parseInt(searchParams.page) : 1;
-    
+
     const [{ items: products, hasNext, hasPrev, totalCount }, categoriesData] = await Promise.all([
     getProducts(
         categoryId,                  

@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Pagination from "./Pagination";
 import { Suspense } from "react";
+import { media as WixMedia } from "@wix/sdk";
 
 const ProductCard = ({ p, availability }: { p: any; availability?: string }) => {
     const searchParams = useSearchParams();
@@ -51,17 +52,23 @@ const ProductCard = ({ p, availability }: { p: any; availability?: string }) => 
                         </div>
                     )}
                     <Image
-                        src={mainImage?.image?.url || p.media?.mainMedia?.image?.url || "/product.png"}
+                        src={WixMedia.getScaledToFillImageUrl(mainImage?.image?.url ?? p.media?.mainMedia?.image?.url, 400, 500, {}) ?? "/product.png"}
                         alt={p.name}
                         fill
-                        sizes="25vw"
+                        unoptimized
+                        sizes="(max-width: 640px) 45vw, (max-width: 1280px) 25vw, 300px"
+                        quality={60}
+                        loading="lazy"
                         className="absolute rounded-md object-cover z-10 hover:opacity-0 transition-opacity ease duration-500"
                     />
                     <Image
-                        src={displayImages[1]?.image?.url || p.media?.items?.[1]?.image?.url || p.media?.mainMedia?.image?.url || "/product.png"}
+                        src={WixMedia.getScaledToFillImageUrl(displayImages[1]?.image?.url || p.media?.items?.[1]?.image?.url || p.media?.mainMedia?.image?.url || "/product.png", 400, 500, {})}
                         alt={p.name}
                         fill
-                        sizes="25vw"
+                        unoptimized
+                        sizes="(max-width: 640px) 45vw, (max-width: 1280px) 25vw, 300px"
+                        quality={60}
+                        loading="lazy"
                         className="absolute rounded-md object-cover"
                     />
                 </div>

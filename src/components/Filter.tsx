@@ -16,6 +16,7 @@ const Filter = ({ typeParents }: { typeParents: Category[] }) => {
         const { name, value } = e.target;
         const params = new URLSearchParams(searchParams);
         params.set(name, value);
+        params.delete("page"); // reset to page 1 when the page size changes
         replace(`${pathname}?${params.toString()}`);
     };
     return (
