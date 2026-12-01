@@ -52,7 +52,7 @@ const NavIcons = () => {
                 <Link href="/profile" className="">Profile</Link>
                 <div className="mt-2 cursor-pointer" onClick={handleLogout}>{isLoading ? "Logging out" : "Logout"}</div>
             </div>}
-            <Image  src="/notification.png" alt="search" width={17} height={17} className="cursor-pointer"/>
+            {/* <Image  src="/notification.png" alt="search" width={17} height={17} className="cursor-pointer"/> */}
             <div className="relative cursor-pointer">
                 <Image  src="/cart-2.png" alt="search" width={18} height={18} className="cursor-pointer" onClick={()=>setIsCartOpen(prev=>!prev)}/>
                 {counter > 0 && <div className="absolute -top-4 -right-4 w-6 h-6 bg-black text-sm rounded-full text-white flex items-center justify-center">

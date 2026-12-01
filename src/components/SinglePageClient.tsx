@@ -12,6 +12,10 @@ export function SinglePageClient({ product, filteredSimilarProducts }: any) {
   const [selectedVariant, setSelectedVariant] = useState<products.Variant>();
   const [colorMedia, setColorMedia] = useState<any>(null);
 
+  console.log("SinglePageClient selectedVariant:", selectedVariant?._id);
+
+  console.log(selectedVariant);
+
   return (
     <div
       className="px-4 pt-4 pb-16 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative"
@@ -66,8 +70,8 @@ export function SinglePageClient({ product, filteredSimilarProducts }: any) {
             ) : (
               <AddCart
                 productId={product._id!}
-                variantId="00000000-0000-0000-0000-000000000000"
-                stockNumber={product.stock?.quantity || 0}
+                variantId={selectedVariant?._id ?? "00000000-0000-0000-0000-000000000000"}
+                stockNumber={selectedVariant?.stock?.quantity ?? product.stock?.quantity ?? 0}
               />
             )
           ) : (

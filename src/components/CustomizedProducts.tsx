@@ -49,21 +49,22 @@ const CustomizedProducts = ({
   }, [productOptions, onColorChange, onColorMediaChange]);
 
   useEffect(() => {
-    const variant = variants.find((v) => {
-      const variantChoices = v.choices;
-      if (!variantChoices) return false;
+  let variant = variants.find((v) =>
+    Object.keys(selectedOptions).length > 0 &&
+    Object.entries(selectedOptions).every(
+      ([key, value]) => v.choices?.[key] === value
+    )
+  );
 
-      return (
-        Object.keys(selectedOptions).length > 0 &&
-        Object.entries(selectedOptions).every(
-          ([key, value]) => variantChoices[key] === value
-        )
-      );
-    });
+  // A product with one variant has no real option choices, so use it directly
+  if (!variant && variants.length === 1) {
+    variant = variants[0];
+  }
 
-    setSelectedVariants(variant);
-    onVariantChange(variant);
-  }, [selectedOptions, variants, onVariantChange]);
+  console.log("CustomizedProducts matched:", variant?._id, "variants:", variants.length);
+  setSelectedVariants(variant);
+  onVariantChange(variant);
+}, [selectedOptions, variants, onVariantChange]);
 
   const handleOptionSelect = (
     optionType: string,
@@ -184,12 +185,9 @@ const CustomizedProducts = ({
       ))}
 
       <AddCart
-        productId={productId}
-        variantId={
-          selectedVariants?._id ||
-          "00000000-0000-0000-0000-000000000000"
-        }
-        stockNumber={selectedVariants?.stock?.quantity || 0}
+      productId={productId}
+      variantId={selectedVariants?._id || "00000000-0000-0000-0000-000000000000"}
+      stockNumber={selectedVariants?.stock?.quantity ?? 0}
       />
     </div>
   );

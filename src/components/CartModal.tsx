@@ -69,9 +69,9 @@ const CartModal = () => {
                         {/* <p className="text-gray-500 text-sm mt-2 mb-4">
                             Lorem ipsum sit amet consectetur adipiscing elit.
                         </p> */}
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between gap-5 text-sm">
                             <button className="ring-gray-300 text-black py-3 px-4 ring-1 rounded-md hover:bg-black hover:text-white">View Cart</button>
-                            <button className="bg-black text-white py-3 px-4 rounded-md hover:bg-green/80 disabled:cursor-not-allowed disabled:opacity-75" onClick={() => router.push("/checkout")} disabled={isLoading}>Checkout</button>
+                            <button className="bg-black text-white py-3 px-4 rounded-md hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-75" onClick={() => router.push("/checkout")} disabled={isLoading}>Checkout</button>
                         </div>
                     </div>
                 </>

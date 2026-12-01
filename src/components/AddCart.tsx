@@ -39,7 +39,7 @@ const AddCart = ({ productId, variantId, stockNumber }: { productId: string; var
                         -
                     </button>
                 </div>
-                {stockNumber < 6 && (
+                {stockNumber < 3 && (
                     <div className="text-sm">Only <span className="font-bold">{stockNumber} items</span> left!</div>
                 )}
             </div>
