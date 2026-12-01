@@ -131,11 +131,11 @@ const ProductListClient = ({ products, hasNext, hasPrev, totalCount, limit, avai
                     </div>
                     {totalCount > limit && (
                         <Suspense fallback={null}>
-                            <Pagination 
-                                hasNext={hasNext} 
-                                hasPrev={hasPrev} 
+                            <Pagination
+                                hasNext={hasNext}
                                 totalCount={totalCount}
-                                limit={limit} 
+                                limit={limit}
+                                shown={products.length}
                             />
                         </Suspense>
                     )}

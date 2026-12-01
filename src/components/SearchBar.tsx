@@ -10,28 +10,41 @@ const SearchBar = () => {
     const isHomePage = pathname === "/";
     const [name, setName] = useState(searchParams.get("name") || "");
 
+    // Sync the input with the URL: if the search term is removed, clear the box
     useEffect(() => {
-        if (!isHomePage) return; // only auto-update on homepage
+        const urlName = searchParams.get("name") || "";
+        setName(urlName);
+    }, [searchParams]);
 
-        const timeout = setTimeout(() => {
-            const params = new URLSearchParams(searchParams.toString());
-            if (name) {
-                params.set("name", name);
-            } else {
-                params.delete("name");
-            }
-            router.push(`?${params.toString()}`);
-        }, 300);
+    useEffect(() => {
+    if (!isHomePage) return; // only auto-update on homepage
 
-        return () => clearTimeout(timeout);
-    }, [name]);
+    const timeout = setTimeout(() => {
+        const params = new URLSearchParams();
+        const term = name.trim();
+        if (term) params.set("name", term);
+
+        // Keep the category, color, and sort, but reset the page
+        for (const key of ["cat", "subcat", "color", "sort", "availability", "number_of_products"]) {
+            const value = searchParams.get(key);
+            if (value) params.set(key, value);
+        }
+
+        const query = params.toString();
+        router.push(query ? `/?${query}` : "/");
+    }, 300);
+
+    return () => clearTimeout(timeout);
+}, [name]);
 
     const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!isHomePage && name) {
-            router.push(`/?name=${name}`); // redirect to homepage with search
-        }
-    }
+    e.preventDefault();
+    const term = name.trim();
+    if (!term) return;
+
+    const params = new URLSearchParams({ name: term });
+    router.push(`/?${params.toString()}`);
+};
 
     return (
         <form className="flex justify-between w-[400px] items-center border bg-transparent border-black/15 gap-3 px-4 py-2 rounded-xl" onSubmit={handleSearch}>

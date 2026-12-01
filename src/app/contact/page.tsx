@@ -1,10 +1,10 @@
 "use client"
+import { toNamespacedPath } from "node:path/win32";
 import { useState } from "react";
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    name: "",
     email: "",
     requestType: "general",
     message: "",
@@ -36,8 +36,7 @@ const ContactPage = () => {
       if (response.ok) {
         setSubmitted(true);
         setFormData({
-          firstName: "",
-          lastName: "",
+          name: "",
           email: "",
           requestType: "general",
           message: "",
@@ -63,45 +62,26 @@ const ContactPage = () => {
       )}
 
       <form onSubmit={handleSubmit} className="max-w-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          {/* First Name */}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="firstName" className="font-medium text-sm">
-              First Name
+          {/* Name */}
+          <div className="flex flex-col gap-2 mb-6">
+            <label htmlFor="name" className="font-medium text-sm hidden">
+              Name
             </label>
             <input
               type="text"
-              id="firstName"
-              name="firstName"
-              value={formData.firstName}
+              id="name"
+              name="name"
+              value={formData.name}
               onChange={handleChange}
               required
               className="ring-1 ring-gray-300 rounded-md bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="John"
+              placeholder="Name"
             />
           </div>
-
-          {/* Last Name */}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="lastName" className="font-medium text-sm">
-              Last Name
-            </label>
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              required
-              className="ring-1 ring-gray-300 rounded-md bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="Doe"
-            />
-          </div>
-        </div>
 
         {/* Email */}
         <div className="flex flex-col gap-2 mb-6">
-          <label htmlFor="email" className="font-medium text-sm">
+          <label htmlFor="email" className="font-medium text-sm hidden">
             Email
           </label>
           <input
@@ -112,13 +92,13 @@ const ContactPage = () => {
             onChange={handleChange}
             required
             className="ring-1 ring-gray-300 rounded-md bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-            placeholder="john@example.com"
+            placeholder="Email"
           />
         </div>
 
         {/* Type of Request */}
         <div className="flex flex-col gap-2 mb-6">
-          <label htmlFor="requestType" className="font-medium text-sm">
+          <label htmlFor="requestType" className="font-medium text-sm hidden">
             Type of Request
           </label>
           <select
@@ -138,7 +118,7 @@ const ContactPage = () => {
 
         {/* Message */}
         <div className="flex flex-col gap-2 mb-6">
-          <label htmlFor="message" className="font-medium text-sm">
+          <label htmlFor="message" className="font-medium text-sm hidden">
             Message
           </label>
           <textarea

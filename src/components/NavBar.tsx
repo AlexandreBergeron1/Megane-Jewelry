@@ -7,10 +7,23 @@ import Image from "next/image";
 import { Suspense } from "react";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
+import { usePathname, useRouter } from "next/navigation";
+
 
 const NavIcons = dynamic(()=>import("./NavIcons"),{ssr:false})
 
 const NavBar = () => {    
+
+const pathname = usePathname();
+const router = useRouter();
+
+const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === "/") {
+        e.preventDefault();
+        router.push("/"); 
+    }
+};
+
     return (
         <div className="h-28 px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative" style={{ maxWidth: "1700px", margin: "0 auto" }}>
             {/* MOBILE*/}
@@ -22,8 +35,8 @@ const NavBar = () => {
             <div className="hidden md:flex items-center justify-between gap-8 h-full">
                 {/* LEFT */}
                 <div className="w-[400px] flex items-center gap-12">
-                    <Link href="/" className="flex items-center gap-3">
-                    <Image src="/mj-monogram.png" alt="logo" width={75} height={75}/>
+                    <Link href="/" onClick={handleLogoClick} className="flex items-center gap-3">
+                    <Image src="/mj-monogram-2.png" alt="logo" width={50} height={50}/>
                     </Link>
                     <div className="hidden lg:flex items-center gap-4">
                         {/*<Link className="text-sm" href="/">Shop</Link>*/}

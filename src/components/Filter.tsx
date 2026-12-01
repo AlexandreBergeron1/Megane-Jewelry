@@ -16,7 +16,7 @@ const Filter = ({ typeParents }: { typeParents: Category[] }) => {
         const { name, value } = e.target;
         const params = new URLSearchParams(searchParams);
         params.set(name, value);
-        params.delete("page"); // reset to page 1 when the page size changes
+        params.delete("page"); 
         replace(`${pathname}?${params.toString()}`);
     };
     return (
@@ -64,14 +64,14 @@ const Filter = ({ typeParents }: { typeParents: Category[] }) => {
 
             </div>
             {/* Number of products */}
-            <div className="flex items-center gap-4">
+            {/* <div className="flex items-center gap-4">
                 <span className="text-sm text-gray">Number of products:</span>
                 <select name="number_of_products" id="number_of_products" className="outline-none border bg-transparent border-black/15 rounded-md px-2 py-1 text-sm font-bold" onChange={handleFilterChange}>
                     <option value="25">25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
                 </select>
-            </div>
+            </div>*/}
         </div>
     )
 }   

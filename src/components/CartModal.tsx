@@ -16,6 +16,17 @@ const CartModal = () => {
     0
     );
 
+    // useEffect(() => {
+    //     const getCart = async () => {
+    //         const response = await wixClient.currentCart.getCurrentCart();
+
+    //         console.log("Cart response:", response);
+    //     };
+
+    //     getCart();
+
+    // },[wixClient]);
+
     useEffect(() => {
         getCart(wixClient);
     }, [wixClient, getCart]);
