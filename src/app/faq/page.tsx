@@ -4,11 +4,11 @@ import { useState } from "react";
 const FAQ_ITEMS = [
   {
     title: "What are your shipping times?",
-    content: "We offer standard shipping (5-7 business days) and express shipping (2-3 business days). Orders are processed within 24 hours."
+    content: "I usually ship in 2 business days. For more information, visit the Shipping page."
   },
   {
     title: "What is your return policy?",
-    content: "We accept returns within 30 days of purchase for unused items in original packaging. Please contact our support team to initiate a return."
+    content: "Please find all the information on the Return policy page."
   },
   {
     title: "Do you offer international shipping?",
@@ -20,7 +20,15 @@ const FAQ_ITEMS = [
   },
   {
     title: "Can I modify or cancel my order?",
-    content: "Orders can be modified or cancelled within 24 hours of purchase. After that, please contact our support team for assistance."
+    content: "Orders cannot be modified or cancelled."
+  },
+  {
+    title: "Can you make me a custom order?",
+    content: "Megane occasionally accepts custom orders, depending on her availability and the nature of the request. If you have an idea in mind, feel free to email megane.jewelry@gmail.com with a description of what you're looking for. She will let you know if it's something she can accommodate!"
+  },
+  {
+    title: "Can you make a gold-toned version of this jewelry?",
+    content: "No, unfortunately not at this moment."
   }
 ];
 
@@ -56,7 +64,7 @@ const FaqAccordion = () => {
           </button>
 
           {openIndex === index && (
-            <div className="mt-4 text-md text-gray-600">
+            <div className="mt-4 text-md text-black">
               {item.content}
             </div>
           )}
