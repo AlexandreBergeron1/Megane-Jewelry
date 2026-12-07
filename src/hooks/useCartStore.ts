@@ -7,7 +7,7 @@ type CartState = {
     isLoading: boolean;
     counter: number;
     getCart: (wixClient: WixClient) => void;
-    addItem: (wixClient: WixClient, productId: string, variantId: string, quantity: number) => void;
+    addItem: (wixClient: WixClient, productId: string, variantId: string, quantity: number, modifiers?: Record<string, string>) => Promise<void>;
     removeItem: (wixClient: WixClient, itemId: string) => void;
 }
 
@@ -35,25 +35,45 @@ export const useCartStore = create<CartState>((set) => ({
         });
     }
 },
-    addItem: async (wixClient, productId, variantId, quantity) => {
-        set((state) => ({ ...state, isLoading: true }));
-        const response = await wixClient.currentCart.addToCurrentCart({
-            lineItems: [{
-                catalogReference: {
-                    appId: process.env.NEXT_PUBLIC_WIX_APP_ID!,
-                    catalogItemId: productId,
-                    ...(variantId && { options: { variantId } }),
-                },
-                quantity,
-            }]
-        });
-        
-        set({
-            cart: response.cart || {} as currentCart.Cart,
-            counter: response.cart?.lineItems?.length || 0,
-            isLoading: false,
-        });
-    },
+    addItem: async (wixClient, productId, variantId, quantity, modifiers = {}) => {
+    set((state) => ({ ...state, isLoading: true }));
+
+    const PLACEHOLDER = "00000000-0000-0000-0000-000000000000";
+    const hasRealVariant = !!variantId && variantId !== PLACEHOLDER;
+
+    const modifierGroups = Object.entries(modifiers).map(([groupName, value]) => ({
+        name: { original: groupName, translated: groupName },
+        modifiers: [{
+            id: value,
+            label: { original: value, translated: value },
+            details: { original: value, translated: value },
+            price: { amount: "0" },
+            quantity: 1,
+        }],
+    }));
+
+    console.log("addToCurrentCart modifiers:", JSON.stringify(modifierGroups));
+
+    const response = await wixClient.currentCart.addToCurrentCart({
+        lineItems: [{
+            catalogReference: {
+                appId: process.env.NEXT_PUBLIC_WIX_APP_ID!,
+                catalogItemId: productId,
+                ...(hasRealVariant && { options: { variantId } }),
+            },
+            quantity,
+            ...(modifierGroups.length > 0 && { modifierGroups }),
+        }],
+    });
+
+    console.log("addItem raw response:", JSON.stringify(response));
+
+    set({
+        cart: response.cart || ({} as currentCart.Cart),
+        counter: response.cart?.lineItems?.length || 0,
+        isLoading: false,
+    });
+},
     removeItem: async (wixClient, itemId) => { 
         set((state) => ({ ...state, isLoading: true }));
         const response = await wixClient.currentCart.removeLineItemsFromCurrentCart([itemId]); 

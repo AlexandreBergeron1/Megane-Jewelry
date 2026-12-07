@@ -16,16 +16,25 @@ const CartModal = () => {
     0
     );
 
-    // useEffect(() => {
-    //     const getCart = async () => {
-    //         const response = await wixClient.currentCart.getCurrentCart();
+    const getLineDetails = (item: any): string[] => {
+        const details: string[] = [];
 
-    //         console.log("Cart response:", response);
-    //     };
+        // Size and other modifiers, from modifierGroups
+        (item.modifierGroups ?? []).forEach((group: any) => {
+            (group.modifiers ?? []).forEach((mod: any) => {
+             const label = mod.label?.original ?? mod.details?.original;
+             if (label) details.push(`${group.name?.original ?? "Option"}: ${label}`);
+            });
+        });
 
-    //     getCart();
+        // Color (a variant option), from catalogReference.options
+        const variantOptions = item.catalogReference?.options?.options ?? {};
+        Object.entries(variantOptions).forEach(([key, value]) => {
+            details.push(`${key}: ${value}`);
+        });
 
-    // },[wixClient]);
+        return details;
+    };
 
     useEffect(() => {
         getCart(wixClient);
@@ -62,9 +71,14 @@ const CartModal = () => {
                                         </div> */}
                                         <div className="flex justify-between text-sm">
                                             <span className="text-gray-500">Qty. {item.quantity}</span>
-                                            <span className="text-red-500" 
+                                            <span className="text-red" 
                                             style={{cursor: isLoading ? "not-allowed" : "pointer"}}
                                             onClick={()=>removeItem(wixClient,item._id!)}>Remove</span>
+                                        </div>
+                                        <div className="flex flex-col gap-4">
+                                        {getLineDetails(item).map((detail) => (
+                                            <span key={detail} className="text-sm text-gray-500">{detail}</span>
+                                        ))}
                                         </div>
                                     </div>
                                 </div>

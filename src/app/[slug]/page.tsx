@@ -4,6 +4,7 @@ import { SinglePageClient } from "@/components/SinglePageClient";
 import { getApprovedReviews } from "@/lib/reviews";
 import ProductReviews from "@/components/ProductReviews";
 import { ProductSuggestions } from "@/components/ProductSuggestions";
+import { customizationsV3 } from "@wix/stores";
 
 export const revalidate = 30;
 
@@ -27,6 +28,13 @@ const SinglePage = async ({
 
   const product = products.items[0];
   const { reviews, totalPages } = await getApprovedReviews(reviewPage);
+
+  // TEMP: check the V3 customizations (remove after testing)
+  const customizationsResponse = await customizationsV3.queryCustomizations(
+    { cursorPaging: { limit: 100 } },
+    {}
+  );
+  console.log("all customizations:", customizationsResponse.customizations?.map((c) => c.name));
 
   let filteredSimilarProducts: any[] = [];
 

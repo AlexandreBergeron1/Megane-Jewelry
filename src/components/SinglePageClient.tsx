@@ -16,6 +16,9 @@ export function SinglePageClient({ product, filteredSimilarProducts }: any) {
 
   console.log(selectedVariant);
 
+  console.log("customizations:", JSON.stringify((product as any).customizations));
+  console.log("productOptions:", JSON.stringify(product.productOptions));
+
   return (
     <div
       className="px-4 pt-4 pb-16 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative"

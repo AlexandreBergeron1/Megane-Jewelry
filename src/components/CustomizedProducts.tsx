@@ -28,6 +28,9 @@ const CustomizedProducts = ({
   const [selectedVariants, setSelectedVariants] =
     useState<products.Variant>();
 
+  const requiresVariant = variants.some((v) => v.choices && Object.keys(v.choices).length > 0);
+  const variantReady = !requiresVariant || !!selectedVariants?._id;
+
   // Auto-select first color on mount
   useEffect(() => {
     const colorOption = productOptions.find(
@@ -49,17 +52,22 @@ const CustomizedProducts = ({
   }, [productOptions, onColorChange, onColorMediaChange]);
 
   useEffect(() => {
-  let variant = variants.find((v) =>
-    Object.keys(selectedOptions).length > 0 &&
-    Object.entries(selectedOptions).every(
-      ([key, value]) => v.choices?.[key] === value
-    )
-  );
+   let variant = variants.find((v) => {
+    const colorChoice = selectedOptions["Color"];
+    if (!colorChoice) return false;
+   return !v.choices || Object.keys(v.choices).length === 0 || v.choices["Color"] === colorChoice;
+  });
+
+  if (!variant && variants.length === 1) {
+    variant = variants[0];
+  }
 
   // A product with one variant has no real option choices, so use it directly
   if (!variant && variants.length === 1) {
     variant = variants[0];
   }
+
+    console.log("selected size:", variant?._id, variant?.choices, variant?.stock);
 
   console.log("CustomizedProducts matched:", variant?._id, "variants:", variants.length);
   setSelectedVariants(variant);
@@ -70,6 +78,15 @@ const CustomizedProducts = ({
     optionType: string,
     choice: string
   ) => {
+    if (optionType !== "Color" && selectedOptions[optionType] === choice) {
+    setSelectedOptions((prev) => {
+      const next = { ...prev };
+      delete next[optionType];
+      return next;
+    });
+    return;
+  }
+
     setSelectedOptions((prev) => ({
       ...prev,
       [optionType]: choice,
@@ -91,25 +108,40 @@ const CustomizedProducts = ({
     }
   };
 
-  const isVariantInStock = (choices: {
-    [key: string]: string;
-  }) => {
-    return variants.some((variant) => {
-      const variantChoices = variant.choices;
-      if (!variantChoices) return false;
+  // Options that aren't part of the variant (e.g. Size, when it's a modifier)
+  const modifierSelections: Record<string, string> = Object.fromEntries(
+    Object.entries(selectedOptions).filter(
+      ([name]) => name !== "Color" && !(selectedVariants?.choices && name in selectedVariants.choices)
+  )
+  );
 
-      const matchesChoices = Object.entries(choices).every(
-        ([key, value]) => variantChoices[key] === value
-      );
+  const isVariantInStock = (choices: { [key: string]: string }) => {
+  const matched = variants.filter((variant) => {
+    const variantChoices = variant.choices;
+    if (!variantChoices || Object.keys(variantChoices).length === 0) return false;
+    return Object.entries(choices).every(
+      ([key, value]) => variantChoices[key] === value
+    );
+  });
 
-      const inStock = variant.stock?.trackQuantity
-        ? !!variant.stock?.inStock &&
-          (variant.stock?.quantity ?? 0) > 0
-        : !!variant.stock?.inStock;
+  // Real variant matched: use its stock
+  if (matched.length > 0) {
+    return matched.some((variant) =>
+      variant.stock?.trackQuantity
+        ? !!variant.stock?.inStock && (variant.stock?.quantity ?? 0) > 0
+        : !!variant.stock?.inStock
+    );
+  }
 
-      return matchesChoices && inStock;
-    });
-  };
+  // No variant has these choices (modifier options): use the option's own stock flag
+  return Object.entries(choices).every(([optionName, value]) => {
+    const option = productOptions.find((o) => o.name === optionName);
+    const choice = option?.choices?.find((c) => c.description === value);
+    return choice?.inStock !== false;
+  });
+};
+
+console.log("modifierSelections:", modifierSelections, "selectedOptions:", selectedOptions);
 
   return (
     <div className="flex flex-col gap-6">
@@ -185,9 +217,11 @@ const CustomizedProducts = ({
       ))}
 
       <AddCart
-      productId={productId}
-      variantId={selectedVariants?._id || "00000000-0000-0000-0000-000000000000"}
-      stockNumber={selectedVariants?.stock?.quantity ?? 0}
+        productId={productId}
+        variantId={selectedVariants?._id || "00000000-0000-0000-0000-000000000000"}
+        stockNumber={selectedVariants?.stock?.quantity ?? 0}
+        disabled={!variantReady}
+        modifiers={modifierSelections}
       />
     </div>
   );
