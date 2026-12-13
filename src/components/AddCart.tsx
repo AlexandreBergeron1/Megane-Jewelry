@@ -17,12 +17,11 @@ const AddCart = ({ productId, variantId, stockNumber, disabled = false, modifier
     };
 
     const handleAddToCart = async () => {
-        if (disabled) return;
-        setIsLoading(true);
-        await addItem(wixClient, productId, variantId, quantity, modifiers);
-        setIsLoading(false);
-    };
-
+    if (disabled) return;
+    setIsLoading(true);
+    await addItem(wixClient, productId, variantId, quantity, modifiers);
+    setIsLoading(false);
+};
     return (
         <div className="flex flex-col gap-4">
             <h4 className="font-medium">Add a quantity</h4>

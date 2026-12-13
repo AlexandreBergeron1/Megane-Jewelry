@@ -19,6 +19,8 @@ const ProductCard = ({ p, availability }: { p: any; availability?: string }) => 
     const colorOption = p.productOptions?.find((opt: any) => opt.name === "Color");
     const displayImages = selectedColorMedia?.items || p.media?.items || [];
     const mainImage = displayImages[selectedColorIndex];
+    const cardImage = (src?: string) =>
+    src ? WixMedia.getScaledToFillImageUrl(src, 400, 500, {}) ?? "/product.png" : "/product.png";
 
     // Auto-select color when URL color param changes
     useEffect(() => {
@@ -52,7 +54,7 @@ const ProductCard = ({ p, availability }: { p: any; availability?: string }) => 
                         </div>
                     )}
                     <Image
-                        src={WixMedia.getScaledToFillImageUrl(mainImage?.image?.url ?? p.media?.mainMedia?.image?.url, 400, 500, {}) ?? "/product.png"}
+                        src={cardImage(mainImage?.image?.url ?? p.media?.mainMedia?.image?.url)}
                         alt={p.name}
                         fill
                         unoptimized
@@ -61,8 +63,9 @@ const ProductCard = ({ p, availability }: { p: any; availability?: string }) => 
                         loading="lazy"
                         className="absolute rounded-md object-cover z-10 hover:opacity-0 transition-opacity ease duration-500"
                     />
+
                     <Image
-                        src={WixMedia.getScaledToFillImageUrl(displayImages[1]?.image?.url || p.media?.items?.[1]?.image?.url || p.media?.mainMedia?.image?.url || "/product.png", 400, 500, {})}
+                        src={cardImage(displayImages[1]?.image?.url || p.media?.items?.[1]?.image?.url || p.media?.mainMedia?.image?.url)}
                         alt={p.name}
                         fill
                         unoptimized

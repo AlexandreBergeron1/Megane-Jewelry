@@ -5,6 +5,7 @@ import { getApprovedReviews } from "@/lib/reviews";
 import ProductReviews from "@/components/ProductReviews";
 import { ProductSuggestions } from "@/components/ProductSuggestions";
 import { customizationsV3 } from "@wix/stores";
+import { catalogVersioning } from "@wix/stores";
 
 export const revalidate = 30;
 
@@ -29,12 +30,15 @@ const SinglePage = async ({
   const product = products.items[0];
   const { reviews, totalPages } = await getApprovedReviews(reviewPage);
 
-  // TEMP: check the V3 customizations (remove after testing)
-  const customizationsResponse = await customizationsV3.queryCustomizations(
-    { cursorPaging: { limit: 100 } },
-    {}
-  );
-  console.log("all customizations:", customizationsResponse.customizations?.map((c) => c.name));
+  const version = await wixServerClient.catalogVersioning.getCatalogVersion();
+console.log("catalog version:", JSON.stringify(version, null, 2));
+
+const customizationsResponse = await wixServerClient.customizationsV3.queryCustomizations(
+  { cursorPaging: { limit: 100 } },
+  {}
+);
+console.log("raw customizations response:", JSON.stringify(customizationsResponse, null, 2));
+
 
   let filteredSimilarProducts: any[] = [];
 
@@ -53,6 +57,10 @@ const SinglePage = async ({
     console.error("Error fetching similar products:", error);
     filteredSimilarProducts = [];
   }
+
+ const v3 = await wixServerClient.productsV3.getProduct(product._id!, {});
+ console.log("V1 record:", JSON.stringify(product, null, 2));
+console.log("V3 record:", JSON.stringify(v3, null, 2));
 
   return (
     <>

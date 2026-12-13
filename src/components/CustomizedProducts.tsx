@@ -28,8 +28,10 @@ const CustomizedProducts = ({
   const [selectedVariants, setSelectedVariants] =
     useState<products.Variant>();
 
-  const requiresVariant = variants.some((v) => v.choices && Object.keys(v.choices).length > 0);
-  const variantReady = !requiresVariant || !!selectedVariants?._id;
+  // Size is a modifier: the button needs a size selection before it can be added
+  const requiresSize = productOptions.some((opt) => opt.name === "Size");
+  const sizeSelected = !!selectedOptions["Size"];
+  const variantReady = !requiresSize || sizeSelected;
 
   // Auto-select first color on mount
   useEffect(() => {

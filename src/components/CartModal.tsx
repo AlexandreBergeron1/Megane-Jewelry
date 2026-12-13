@@ -12,8 +12,8 @@ const CartModal = () => {
     const router = useRouter();
 
     const subtotal = (cart.lineItems ?? []).reduce(
-    (sum, item) => sum + Number(item.price?.amount ?? 0) * (item.quantity ?? 1),
-    0
+        (sum, item) => sum + Number(item.pricing?.totalPrice?.amount ?? 0),
+        0
     );
 
     const getLineDetails = (item: any): string[] => {
@@ -28,7 +28,7 @@ const CartModal = () => {
         });
 
         // Color (a variant option), from catalogReference.options
-        const variantOptions = item.catalogReference?.options?.options ?? {};
+        const variantOptions = item.source?.catalogReference?.options?.options ?? {};
         Object.entries(variantOptions).forEach(([key, value]) => {
             details.push(`${key}: ${value}`);
         });
@@ -49,41 +49,47 @@ const CartModal = () => {
                     <h2 className="text-xl">Shopping Cart</h2>
                     {/* LIST */}
                     <div className="flex flex-col gap-8">
-                        {cart.lineItems.map((item) => (
-                            <div className="flex gap-4" key={item._id}>
-                               {item.image && (
-                                 <Image
-                                    src={WixMedia.getScaledToFillImageUrl(item.image, 72, 96, {}) ?? "/product.png"}
-                                    alt={item.productName?.translated ?? item._id ?? "Product image"}
-                                    width={72}
-                                    height={96}
-                                    className="object-cover rounded-md"
-                                    />
-                                )}
-                                <div className="flex flex-col justify-between w-full">
-                                    <div>
-                                        <div className="flex items-center justify-between gap-8">
-                                            <h3 className="font-semibold">{item.productName?.original}</h3>
-                                            <p className="flex items-center gap-2 p-1 text-sm text-gray-500">{item.quantity && item.quantity > 1 && <div className="text-xs text-gray-700">{item.quantity} x </div>}${item.price?.amount}</p>
-                                        </div>
-                                        {/* <div>
-                                            <p className="text-sm text-gray-500">{item.availability?.status}</p>
-                                        </div> */}
-                                        <div className="flex justify-between text-sm">
-                                            <span className="text-gray-500">Qty. {item.quantity}</span>
-                                            <span className="text-red" 
-                                            style={{cursor: isLoading ? "not-allowed" : "pointer"}}
-                                            onClick={()=>removeItem(wixClient,item._id!)}>Remove</span>
-                                        </div>
-                                        <div className="flex flex-col gap-4">
-                                        {getLineDetails(item).map((detail) => (
-                                            <span key={detail} className="text-sm text-gray-500">{detail}</span>
-                                        ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                       {cart.lineItems.map((item) => (
+    <div className="flex gap-4" key={item._id}>
+        {item.attributes?.image && (
+            <Image
+                src={WixMedia.getScaledToFillImageUrl(item.attributes.image, 72, 96, {}) ?? "/category.png"}
+                alt={item.name?.original ?? "Product image"}
+                width={72}
+                height={96}
+                className="object-cover rounded-md"
+            />
+        )}
+        <div className="flex flex-col justify-between w-full">
+            <div>
+                <div className="flex items-center justify-between gap-8">
+                    <h3 className="font-semibold">{item.name?.original}</h3>
+                    <p className="flex items-center gap-2 p-1 text-sm text-gray-500">
+                        {item.quantityInfo?.requestedQuantity > 1 && (
+                            <span className="text-xs text-gray-700">{item.quantityInfo.requestedQuantity} x </span>
+                        )}
+                        ${item.pricing?.totalPrice?.amount}
+                    </p>
+                </div>
+                <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Qty. {item.quantityInfo?.requestedQuantity}</span>
+                    <span
+                        className="text-red"
+                        style={{ cursor: isLoading ? "not-allowed" : "pointer" }}
+                        onClick={() => removeItem(wixClient, item._id!)}
+                    >
+                        Remove
+                    </span>
+                </div>
+                <div className="flex flex-col gap-4">
+                    {getLineDetails(item).map((detail) => (
+                        <span key={detail} className="text-sm text-gray-500">{detail}</span>
+                    ))}
+                </div>
+            </div>
+        </div>
+    </div>
+))}
                     </div>
                     {/* BOTTOM */}
                     <div className="flex flex-col gap-4">
