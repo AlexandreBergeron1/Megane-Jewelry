@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { currentCart } from "@wix/ecom";
-import { WixClient } from '@/context/wixContext';
 import { currentCartV2 } from "@wix/ecom";
+import { WixClient } from '@/context/wixContext';
+
 
 const choicesCache = new Map<string, { _id?: string; name?: string }[]>();
 
@@ -22,30 +22,26 @@ const choiceIdFor = (sizeName: string, choices: { _id?: string; name?: string }[
 };
 
 type CartState = {
-    cart: currentCart.Cart;
+    cart: currentCartV2.Cart;
     isLoading: boolean;
     counter: number;
     getCart: (wixClient: WixClient) => void;
-    addItem: (wixClient: WixClient, productId: string, variantId: string, quantity: number, modifiers?: Record<string, string>) => Promise<void>;
+    addItem: (wixClient: WixClient, productId: string, variantId: string, quantity: number, modifiers?: Record<string, string>, stockNumber?: number) => Promise<void>;
     removeItem: (wixClient: WixClient, itemId: string) => void;
 }
 
 export const useCartStore = create<CartState>((set, get) => ({
-    cart: {} as currentCart.Cart,
+    cart: {} as currentCartV2.Cart,
     isLoading: true,
     counter: 0,
-    getCart: async (wixClient) => {
+   getCart: async (wixClient) => {
     try {
-        const cart = await wixClient.currentCartV2.getCurrentCart();
+        const response = await wixClient.currentCartV2.getCurrentCart();
+        const cart = response.cart ?? ({} as currentCartV2.Cart);
         console.log("getCart visitor:", cart?.customerInfo?.visitorId, "lineItems:", cart?.lineItems?.length);
-        console.log("getCart raw:", JSON.stringify(cart));
-
-        if ((cart?.lineItems?.length ?? 0) === 0 && (get().cart.lineItems?.length ?? 0) > 0) {
-            return;
-        }
 
         set({
-            cart: cart || ({} as currentCart.Cart),
+            cart: cart || ({} as currentCartV2.Cart),
             isLoading: false,
             counter: cart?.lineItems?.length || 0,
         });
@@ -53,14 +49,24 @@ export const useCartStore = create<CartState>((set, get) => ({
         if (err?.response?.status !== 404 && err?.httpStatus !== 404) {
             console.error("getCart failed:", err);
         }
-        set({ cart: {} as currentCart.Cart, isLoading: false, counter: 0 });
+        set({ cart: {} as currentCartV2.Cart, isLoading: false, counter: 0 });
     }
 },
-addItem: async (wixClient, productId, variantId, quantity, modifiers = {}) => {
+addItem: async (wixClient, productId, variantId, quantity, modifiers = {}, stockNumber = Infinity) => {
     set((state) => ({ ...state, isLoading: true }));
 
     const PLACEHOLDER = "00000000-0000-0000-0000-000000000000";
     const hasRealVariant = !!variantId && variantId !== PLACEHOLDER;
+
+    const inCart = (get().cart.lineItems ?? [])
+    .filter((item) => item.source?.catalogReference?.catalogItemId === productId)
+    .reduce((sum, item) => sum + (item.quantityInfo?.requestedQuantity ?? 0), 0);
+
+    if (inCart + quantity > stockNumber) {
+        console.warn("Not enough stock for", productId);
+        set({ isLoading: false });
+        return;
+    }
 
     const groupEntries = await Promise.all(
         Object.entries(modifiers).map(async ([groupName, value]) => {
@@ -80,6 +86,9 @@ addItem: async (wixClient, productId, variantId, quantity, modifiers = {}) => {
         }],
     }));
 
+    console.log("modifierGroups sent:", JSON.stringify(modifierGroups));
+    console.log("groupEntries sent:", JSON.stringify(groupEntries));
+
     try {
     const response = await wixClient.currentCartV2.addLineItemsToCurrentCart({
         catalogItems: [{
@@ -92,9 +101,10 @@ addItem: async (wixClient, productId, variantId, quantity, modifiers = {}) => {
             ...(modifierGroups.length > 0 && { modifierGroups }),
         }],
     });
+    console.log("line modifierGroups in response:", JSON.stringify(response.cart?.lineItems?.[0]?.modifierGroups));
     console.log("addItem v2 raw response:", JSON.stringify(response));
     set({
-        cart: response.cart || ({} as currentCart.Cart),
+        cart: response.cart || ({} as currentCartV2.Cart),
         counter: response.cart?.lineItems?.length || 0,
         isLoading: false,
     });
@@ -105,62 +115,20 @@ addItem: async (wixClient, productId, variantId, quantity, modifiers = {}) => {
 },
     removeItem: async (wixClient, itemId) => { 
         set((state) => ({ ...state, isLoading: true }));
-        const response = await wixClient.currentCart.removeLineItemsFromCurrentCart([itemId]); 
+        const response = await wixClient.currentCartV2.removeLineItemsFromCurrentCart([itemId]); 
         set({
-            cart: response.cart || {} as currentCart.Cart,
+            cart: response.cart || ({} as currentCartV2.Cart),
             counter: response.cart?.lineItems?.length || 0,
             isLoading: false,
         });
     },
+    getCheckoutUrl: async (wixClient: WixClient) => {
+    const cartId = get().cart._id;
+    if (!cartId) {
+        console.warn("No cart to check out");
+        return null;
+    }
+    const response = await wixClient.currentCartV2.getCheckoutUrl(cartId, {});
+    return response.checkoutUrl ?? null;
+},
 }));
-
-{/* addItem: async (wixClient, productId, variantId, quantity, modifiers = {}) => {
-    set((state) => ({ ...state, isLoading: true }));
-
-    const PLACEHOLDER = "00000000-0000-0000-0000-000000000000";
-    const hasRealVariant = !!variantId && variantId !== PLACEHOLDER;
-
-    const groupEntries = await Promise.all(
-    Object.entries(modifiers).map(async ([groupName, value]) => {
-        const choices = await getModifierChoices(groupName);
-        return {
-            groupName,
-            value,
-            choiceId: choiceIdFor(value, choices),
-        };
-    })
-);
-
-    const modifierGroups = groupEntries.map(({ groupName, value, choiceId }) => ({
-    name: { original: groupName, translated: groupName },
-    modifiers: [{
-        id: choiceId,
-        label: { original: value, translated: value },
-        details: { original: value, translated: value },
-        price: { amount: "0" },
-        quantity: 1,
-    }],
-}));
-
-const lineItems = [{
-    catalogReference: {
-        appId: process.env.NEXT_PUBLIC_WIX_APP_ID!,
-        catalogItemId: productId,
-        ...(hasRealVariant && { options: { variantId } }),
-    },
-    quantity,
-    ...(modifierGroups.length > 0 && { modifierGroups }),
-}];
-
-console.log("final lineItems:", JSON.stringify(lineItems));
-
-const response = await wixClient.currentCart.addToCurrentCart({ lineItems });
-    console.log("addItem raw response:", JSON.stringify(response));
-    console.log("final lineItems:", JSON.stringify(lineItems));
-
-    set({
-        cart: response.cart || ({} as currentCart.Cart),
-        counter: response.cart?.lineItems?.length || 0,
-        isLoading: false,
-    });
-}, */} 

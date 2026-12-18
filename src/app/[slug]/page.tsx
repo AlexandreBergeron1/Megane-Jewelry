@@ -59,8 +59,7 @@ console.log("raw customizations response:", JSON.stringify(customizationsRespons
   }
 
  const v3 = await wixServerClient.productsV3.getProduct(product._id!, {});
- console.log("V1 record:", JSON.stringify(product, null, 2));
-console.log("V3 record:", JSON.stringify(v3, null, 2));
+console.log("V3 modifiers:", JSON.stringify(v3.product?.modifiers ?? (v3 as any).modifiers, null, 2));
 
   return (
     <>

@@ -19,7 +19,7 @@ const AddCart = ({ productId, variantId, stockNumber, disabled = false, modifier
     const handleAddToCart = async () => {
     if (disabled) return;
     setIsLoading(true);
-    await addItem(wixClient, productId, variantId, quantity, modifiers);
+    await addItem(wixClient, productId, variantId, quantity, modifiers, stockNumber);
     setIsLoading(false);
 };
     return (

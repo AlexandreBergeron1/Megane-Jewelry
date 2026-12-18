@@ -6,6 +6,8 @@ import { currentCart } from "@wix/ecom";
 import Cookies from "js-cookie";
 import { createContext, ReactNode, useContext } from "react";
 import { currentCartV2 } from "@wix/ecom";
+import { redirects } from "@wix/redirects";
+
 
 export const createWixClient = () => createClient({
     auth: OAuthStrategy({
@@ -20,6 +22,7 @@ export const createWixClient = () => createClient({
         collections,
         currentCart,
         currentCartV2,
+        redirects
     },
 });
 
