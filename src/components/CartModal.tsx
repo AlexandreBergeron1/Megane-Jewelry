@@ -42,7 +42,7 @@ const CartModal = () => {
         const cartId = cart._id;
         if (!cartId) return;
 
-        const response = await wixClient.currentCartV2.getCheckoutUrl(cartId, {});
+        const response = await wixClient.cartV2.getCheckoutUrl(cartId, {});
         if (response.checkoutUrl) {
             window.location.href = response.checkoutUrl;
         }

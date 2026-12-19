@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { currentCartV2 } from "@wix/ecom";
 import { WixClient } from '@/context/wixContext';
+import { cartV2 } from "@wix/ecom";
 
 
 const choicesCache = new Map<string, { _id?: string; name?: string }[]>();
@@ -123,12 +124,15 @@ addItem: async (wixClient, productId, variantId, quantity, modifiers = {}, stock
         });
     },
     getCheckoutUrl: async (wixClient: WixClient) => {
+            console.log("Please work:", Object.keys(wixClient.cartV2));
+            console.log(Object.keys(wixClient.cartV2 ?? {}));
+
     const cartId = get().cart._id;
     if (!cartId) {
         console.warn("No cart to check out");
         return null;
     }
-    const response = await wixClient.currentCartV2.getCheckoutUrl(cartId, {});
+    const response = await wixClient.cartV2.getCheckoutUrl(cartId, {});
     return response.checkoutUrl ?? null;
 },
 }));

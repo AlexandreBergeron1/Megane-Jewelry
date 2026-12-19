@@ -7,6 +7,7 @@ import Cookies from "js-cookie";
 import { createContext, ReactNode, useContext } from "react";
 import { currentCartV2 } from "@wix/ecom";
 import { redirects } from "@wix/redirects";
+import { cartV2 } from "@wix/ecom";
 
 
 export const createWixClient = () => createClient({
@@ -22,6 +23,7 @@ export const createWixClient = () => createClient({
         collections,
         currentCart,
         currentCartV2,
+        cartV2,
         redirects
     },
 });
