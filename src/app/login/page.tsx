@@ -19,8 +19,11 @@ const LoginPage = () => {
     setLoading(true);
     setError("");
 
+    console.log("wixClient.auth methods:", Object.keys(wixClient.auth));
+
     try {
       const result = await wixClient.auth.login({ email, password });
+      
 
       if (result.loginState === "SUCCESS" && result.data?.sessionToken) {
         const tokens = await wixClient.auth.processLoginCallback?.(result.data.sessionToken);

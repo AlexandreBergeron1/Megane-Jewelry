@@ -5,11 +5,10 @@ import { useEffect } from "react";
 import { useCartStore } from "@/hooks/useCartStore";
 import { media as WixMedia } from "@wix/sdk";
 import { useRouter } from "next/navigation";
-import { cartV2 } from "@wix/ecom";
 
 const CartModal = () => {
     const wixClient = useWixClient();
-    const { cart, isLoading, getCart, removeItem, getCheckoutUrl } = useCartStore();
+    const { cart, isLoading, getCart, removeItem } = useCartStore();
     const router = useRouter();
 
     const subtotal = (cart.lineItems ?? []).reduce(
