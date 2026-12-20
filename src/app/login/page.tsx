@@ -19,26 +19,16 @@ const LoginPage = () => {
     setLoading(true);
     setError("");
 
-    console.log("wixClient.auth methods:", Object.keys(wixClient.auth));
+    const result = await wixClient.auth.login({ email, password });
 
-    try {
-      const result = await wixClient.auth.login({ email, password });
-      
-
-      if (result.loginState === "SUCCESS" && result.data?.sessionToken) {
-        const tokens = await wixClient.auth.processLoginCallback?.(result.data.sessionToken);
-        if (tokens?.refreshToken) {
-          Cookies.set("refreshToken", JSON.stringify(tokens.refreshToken), { expires: 30 });
+    if (result.loginState === "SUCCESS" && result.data?.sessionToken) {
+        const tokens = await wixClient.auth.getMemberTokensForDirectLogin(result.data.sessionToken);
+       if (tokens?.refreshToken) {
+            Cookies.set("refreshToken", JSON.stringify(tokens.refreshToken), { expires: 30 });
         }
         router.push("/profile");
-      } else {
+    } else {
         setError("Incorrect email or password.");
-      }
-    } catch (err) {
-      console.error("Login failed:", err);
-      setError("Could not log in. Please try again.");
-    } finally {
-      setLoading(false);
     }
   };
 

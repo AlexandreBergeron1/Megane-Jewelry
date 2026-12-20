@@ -37,14 +37,24 @@ const CartModal = () => {
     };
 
     const handleCheckout = async () => {
+       console.log("cart keys:", Object.keys(cart));
+console.log("checkoutId:", cart.purchaseFlowId);
     try {
-        const cartId = cart._id;
-        if (!cartId) return;
-
-        const response = await wixClient.cartV2.getCheckoutUrl(cartId, {});
-        if (response.checkoutUrl) {
-            window.location.href = response.checkoutUrl;
+        const checkoutId = cart.purchaseFlowId;
+        if (!checkoutId) {
+            console.error("No checkout ID on the cart");
+            return;
         }
+
+        const redirect = await wixClient.redirects.createRedirectSession({
+    ecomCheckout: { checkoutId: cart._id! },
+    callbacks: {
+        postFlowUrl: "https://meganejewelry.com",
+        thankYouPageUrl: "https://meganejewelry.com/thank-you",
+    },
+});
+
+window.location.href = redirect.redirectSession?.fullUrl ?? "";
     } catch (err) {
         console.error("Checkout failed:", err);
     }
