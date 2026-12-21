@@ -50,7 +50,7 @@ console.log("checkoutId:", cart.purchaseFlowId);
     ecomCheckout: { checkoutId: cart._id! },
     callbacks: {
         postFlowUrl: "https://meganejewelry.com",
-        thankYouPageUrl: "https://meganejewelry.com/thank-you",
+        thankYouPageUrl: "https://meganejewelry.com/success",
     },
 });
 

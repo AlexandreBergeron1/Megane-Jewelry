@@ -1,12 +1,8 @@
 // lib/wixServerClient.ts
-console.log("WIX_API_KEY present at build:", !!process.env.WIX_API_KEY);
-
 import { createClient, ApiKeyStrategy } from "@wix/sdk";
-import { products, collections } from "@wix/stores";
-import { customizationsV3 } from "@wix/stores";
+import { products, collections, customizationsV3, productsV3, catalogVersioning } from "@wix/stores";
 import { categories } from "@wix/categories";
-import { productsV3 } from "@wix/stores";
-import { catalogVersioning } from "@wix/stores";
+import {  orders } from "@wix/ecom";
 
 export const wixServerClient = createClient({
   auth: ApiKeyStrategy({
@@ -14,5 +10,5 @@ export const wixServerClient = createClient({
     siteId: process.env.WIX_SITE_ID!,
     accountId: process.env.WIX_ACCOUNT_ID!,
   }),
-  modules: { products, collections, categories, customizationsV3, productsV3, catalogVersioning },
+  modules: { products, collections, categories, customizationsV3, productsV3, catalogVersioning, orders },
 });

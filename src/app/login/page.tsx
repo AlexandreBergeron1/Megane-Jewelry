@@ -71,7 +71,7 @@ const LoginPage = () => {
         <Link href="/forgot-password" className="underline hover:text-black">
           Forgot password?
         </Link>
-        <p className="text-gray-500">
+        <p className="text-black">
           New here?{" "}
           <Link href="/register" className="underline hover:text-black">
             Create an account

@@ -39,14 +39,14 @@ export function SinglePageClient({ product, filteredSimilarProducts }: any) {
           <h1 className="text-3xl font-bold">{product.name}</h1>
 
           <div
-            className="text-gray-500"
+            className="text-black"
             dangerouslySetInnerHTML={{
               __html: (product.description as string) || "",
             }}
           />
 
           {product.price?.price === product.price?.discountedPrice ? (
-            <p className="text-gray-500 font-medium text-2xl">
+            <p className="text-black font-medium text-2xl">
               ${product.price?.price}
             </p>
           ) : (

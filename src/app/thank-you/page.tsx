@@ -7,7 +7,7 @@ const ThankYouPage = () => {
       style={{ maxWidth: "1700px", margin: "0 auto" }}
     >
       <h1 className="text-2xl font-bold">Thank you for contacting me!</h1>
-      <p className="text-gray-600 max-w-md">
+      <p className="text-black max-w-md">
         We appreciate your inquiry. You will receive a confirmation email shortly, and we will let you know once we have responded.
       </p>
       <Link
